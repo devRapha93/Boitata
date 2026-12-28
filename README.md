@@ -219,11 +219,22 @@ docker compose run --rm worker python -m app.worker --uma-vez
 Cada detecção é guardada como veio (tabela `deteccoes`), com `hash_origem` único: rodar
 o mesmo coletor duas vezes não duplica nada. Cada rodada fica em `execucoes_coleta`.
 
-## Próximos passos (fase 2)
+## Próximos passos
 
-- Agrupar detecções em eventos (distância e tempo) e calcular a confiança.
-- Marcar `dentro_flona` e a distância até comunidades.
-- Processo `notifier` com bot do Telegram.
+**Fase 1 · Coleta**
+- Validar os coletores com dados reais.
+
+**Fase 2 · Fusão e alertas**
+- Criar o processo `notifier`, com o bot do Telegram que avisa a brigada.
+- Carregar a localização das comunidades: o cálculo da distância de cada evento até a
+  mais próxima já existe, mas ainda faltam esses dados.
+
+**Fase 2B · Fumaça e saúde**
+- Identificar a pluma de fumaça nas imagens do GOES-19.
+- Enviar alertas de saúde quando a fumaça ameaçar uma cidade.
+
+**Fase 3 · Dashboard**
+- Criar o painel web definitivo, no lugar do mapa de teste.
 
 ## Licença
 
