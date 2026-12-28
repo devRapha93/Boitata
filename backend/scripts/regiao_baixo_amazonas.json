@@ -1,0 +1,19 @@
+{
+  "descricao": "Municípios monitorados para fogo na FLONA do Tapajós e fumaça em Santarém. O vento na região vem predominantemente de leste, com ocorrências de norte e sul (medições da UFOPA no km 67 da BR-163 e em Jamaraquá).",
+  "municipios": [
+    {"nome": "Santarém", "papel": "alvo", "motivo": "Principal cidade exposta à fumaça"},
+    {"nome": "Belterra", "papel": "flona", "motivo": "Contém parte da FLONA; vizinho de Santarém"},
+    {"nome": "Aveiro", "papel": "flona", "motivo": "Contém parte da FLONA"},
+    {"nome": "Placas", "papel": "flona", "motivo": "Contém parte da FLONA; corredor da BR-163"},
+    {"nome": "Rurópolis", "papel": "flona", "motivo": "Contém parte da FLONA; BR-163 e Transamazônica"},
+    {"nome": "Mojuí dos Campos", "papel": "sul", "motivo": "Corredor da BR-163, colado em Santarém"},
+    {"nome": "Monte Alegre", "papel": "leste", "motivo": "A leste, de onde vem a maior parte do vento"},
+    {"nome": "Prainha", "papel": "leste", "motivo": "A leste, de onde vem a maior parte do vento"},
+    {"nome": "Almeirim", "papel": "leste", "motivo": "A leste, de onde vem a maior parte do vento"},
+    {"nome": "Porto de Moz", "papel": "leste", "motivo": "A leste, foz do Xingu"},
+    {"nome": "Uruará", "papel": "leste", "motivo": "Transamazônica, a leste-sudeste, arco do desmatamento"},
+    {"nome": "Medicilândia", "papel": "leste", "motivo": "Transamazônica, a leste-sudeste, arco do desmatamento"},
+    {"nome": "Alenquer", "papel": "norte", "motivo": "Do outro lado do Amazonas, para dias de vento norte"},
+    {"nome": "Curuá", "papel": "norte", "motivo": "Do outro lado do Amazonas, para dias de vento norte"}
+  ]
+}

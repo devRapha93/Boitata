@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a2e">
+<title>Boitatá · FLONA do Tapajós e Baixo Amazonas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+  :root {
+    /* Água do Tapajós nos painéis, brasa para o fogo, verde para a floresta. */
+    --rio-950: #0b2124; --rio-900: #0f2a2e; --rio-800: #153539; --rio-700: #1f4549; --rio-600: #2c5a5e;
+    --vidro: rgba(13, 37, 40, .88);
+    --texto: #e9f1ef; --texto-2: #a5bdb9; --texto-3: #74938f;
+    --agua: #63c7bf; --brasa: #f0522e; --ambar: #f5b83d; --cinza: #8a9a97; --floresta: #4fae6a; --ok: #4fae6a;
+    --q-boa: #2e9e4f; --q-moderada: #e3c21a; --q-ruim: #f08a24; --q-muito_ruim: #d93025; --q-pessima: #8e3aa8;
+    --fs-0: 12px; --fs-1: 13.5px; --fs-2: 15px; --fs-3: 18px; --fs-4: 24px;
+    --r-1: 3px; --r-2: 4px; --r-3: 6px; --pill: 4px;  /* cantos levemente suavizados */
+    --sombra: 0 10px 30px rgba(4, 18, 20, .28), 0 2px 6px rgba(4, 18, 20, .18);
+    font-family: "Atkinson Hyperlegible", system-ui, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e9ecea; color: var(--texto); }
+  body { font-size: var(--fs-1); line-height: 1.45; font-variant-numeric: tabular-nums; }
+  button, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--agua); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  #mapa { position: fixed; inset: 0; }
+  .flutuante { position: absolute; z-index: 5; background: var(--vidro); backdrop-filter: blur(10px) saturate(1.2);
+               -webkit-backdrop-filter: blur(10px) saturate(1.2); box-shadow: var(--sombra); }
+
+  /* ---------- Painel ---------- */
+  #painel { top: 12px; left: 12px; bottom: 12px; width: 384px; border-radius: var(--r-3);
+            display: flex; flex-direction: column; overflow: hidden; }
+  .alca { display: none; }
+  .topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 0; }
+  .marca { margin: 0; font-size: var(--fs-3); font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+  .marca small { display: block; font-size: var(--fs-0); font-weight: 400; color: var(--texto-2); letter-spacing: 0; }
+  .vivo { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-0); color: var(--texto-2);
+          padding: 4px 10px 4px 8px; border-radius: var(--pill); background: rgba(255,255,255,.05); white-space: nowrap; }
+  .vivo i { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--ok)); }
+  .vivo.ok i { box-shadow: 0 0 0 0 rgba(79,174,106,.6); animation: pulso 2.4s infinite; }
+  @keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(79,174,106,.55); } 70% { box-shadow: 0 0 0 7px rgba(79,174,106,0); } 100% { box-shadow: 0 0 0 0 rgba(79,174,106,0); } }
+
+  .abas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 14px 18px 0; padding: 4px;
+          background: rgba(0,0,0,.22); border-radius: var(--pill); }
+  .abas button { border: 0; background: none; border-radius: var(--pill); padding: 7px 10px; cursor: pointer;
+                 color: var(--texto-2); font-weight: 700; }
+  .abas button[aria-selected="true"] { background: var(--rio-600); color: var(--texto); }
+
+  .vista { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 18px 18px; scrollbar-width: thin;
+           scrollbar-color: var(--rio-600) transparent; }
+
+  /* Situação */
+  .situacao { padding: 16px 16px 14px 18px; border-radius: var(--r-2); background: rgba(0,0,0,.2);
+              border-left: 5px solid var(--cor-sit, var(--ok)); }
+  .situacao h2 { margin: 0; font-size: var(--fs-4); line-height: 1.15; letter-spacing: -0.015em; }
+  .situacao p { margin: 6px 0 0; color: var(--texto-2); }
+  .situacao .alerta-cidade { margin-top: 10px; color: var(--texto); padding: 8px 10px; border-radius: var(--r-1);
+                             background: rgba(245,184,61,.13); border: 1px solid rgba(245,184,61,.35); }
+  .vento-resumo { display: flex; gap: 10px; align-items: center; margin-top: 12px; padding-top: 12px;
+                  border-top: 1px solid rgba(255,255,255,.08); }
+  .bussola { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--rio-600);
+             display: grid; place-items: center; }
+  .bussola svg { transition: transform .4s ease; }
+
+  /* Seções */
+  .secao { margin-top: 18px; }
+  .secao > h3 { margin: 0 0 6px; font-size: var(--fs-2); display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .secao > h3 span { color: var(--texto-3); font-size: var(--fs-0); font-weight: 400; }
+  .lista { list-style: none; margin: 0; padding: 0; }
+  .lista li > button { width: 100%; text-align: left; background: none; border: 0; cursor: pointer; padding: 9px 8px;
+                       margin: 0 -8px; width: calc(100% + 16px); border-radius: var(--r-1);
+                       display: grid; grid-template-columns: 4px 1fr auto; gap: 12px; align-items: center; }
+  .lista li > button:hover { background: rgba(255,255,255,.05); }
+  .lista li.sel > button { background: rgba(99,199,191,.12); }
+  .barra { align-self: stretch; border-radius: 2px; background: var(--c); }
+  .titulo { font-weight: 700; display: block; }
+  .sub { color: var(--texto-2); font-size: var(--fs-0); display: block; }
+  .valor { text-align: right; font-weight: 700; font-size: var(--fs-2); line-height: 1.1; }
+  .valor small { display: block; font-size: 11px; font-weight: 400; color: var(--texto-3); }
+  .valor.ambar { color: var(--ambar); font-size: var(--fs-1); }
+  .valor.quieto { color: var(--texto-3); font-weight: 400; font-size: var(--fs-0); }
+  .inativo .titulo, .inativo .valor { color: var(--texto-2); }
+  .vazio { color: var(--texto-2); padding: 6px 0; }
+  .mais { margin-top: 8px; background: none; border: 1px solid var(--rio-600); border-radius: var(--pill);
+          padding: 6px 12px; color: var(--texto-2); cursor: pointer; width: 100%; }
+  .metodo { color: var(--texto-3); font-size: 11.5px; margin: 6px 0 0; }
+  .metodo a { color: var(--agua); }
+
+  details.fontes { margin-top: 18px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 12px; }
+  details.fontes summary { cursor: pointer; display: flex; align-items: center; gap: 8px; color: var(--texto-2); list-style: none; }
+  details.fontes summary::-webkit-details-marker { display: none; }
+  details.fontes summary::after { content: "▾"; margin-left: auto; transition: transform .2s; }
+  details.fontes[open] summary::after { transform: rotate(180deg); }
+  .sinal { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+  .fontes ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+  .fontes li { display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: baseline; }
+  .fontes .quando { color: var(--texto-3); font-size: var(--fs-0); }
+  .fontes .erro { grid-column: 2 / 4; color: #ff9b85; font-size: var(--fs-0); word-break: break-word; }
+
+  /* Qualidade do ar */
+  .ar-cabeca { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .ar-cabeca select { background: rgba(0,0,0,.25); border: 1px solid var(--rio-600); border-radius: var(--pill);
+                      padding: 6px 12px; font-weight: 700; font-size: var(--fs-2); }
+  .ar-cabeca span { color: var(--texto-3); font-size: var(--fs-0); text-align: right; }
+  .ar-agora { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 14px; border-radius: var(--r-2);
+              background: rgba(0,0,0,.2); }
+  .selo { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; flex: none;
+          background: var(--c); color: #10201f; font-weight: 700; font-size: 22px; }
+  .ar-agora h2 { margin: 0; font-size: 21px; line-height: 1.15; }
+  .ar-agora p { margin: 4px 0 0; color: var(--texto-2); }
+  .ar-linha { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 10px; }
+  .ar-linha button { border: 0; border-radius: var(--r-1); padding: 7px 2px 6px; cursor: pointer; text-align: center;
+                     background: color-mix(in srgb, var(--c) 20%, transparent); border-top: 4px solid var(--c); }
+  .ar-linha button[aria-pressed="true"] { outline: 2px solid var(--agua); outline-offset: 1px; }
+  .ar-linha .h { display: block; color: var(--texto-2); font-size: 11.5px; }
+  .ar-linha .cat { display: block; font-weight: 700; font-size: 12.5px; }
+  .ar-linha .v { display: block; color: var(--texto-2); font-size: 11.5px; }
+  .ar-linha .alerta { display: block; color: var(--ambar); font-size: 11px; font-weight: 700; }
+  .aviso { margin: 10px 0 0; padding: 8px 10px; border-radius: var(--r-1); background: rgba(245,184,61,.13);
+           border: 1px solid rgba(245,184,61,.35); }
+  .tabela-ar { width: 100%; border-collapse: collapse; font-size: var(--fs-0); }
+  .tabela-ar th { text-align: center; color: var(--texto-2); font-weight: 400; padding: 4px 2px; }
+  .tabela-ar th:first-child, .tabela-ar td:first-child { text-align: left; }
+  .tabela-ar td { padding: 2px; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .tabela-ar td:first-child { padding: 6px 4px 6px 0; }
+  .tabela-ar tr { cursor: pointer; }
+  .tabela-ar tr:hover td:first-child, .tabela-ar tr.sel td:first-child { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+  .tabela-ar th.ativo { color: var(--agua); font-weight: 700; }
+  .cel { display: block; text-align: center; border-radius: 2px; padding: 4px 0; font-weight: 700; color: #10201f; background: var(--c); }
+  .cel.sem { background: var(--rio-700); color: var(--texto-3); font-weight: 400; }
+  .escala-iqar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; color: var(--texto-2); font-size: 11.5px; }
+  .escala-iqar span { display: inline-flex; gap: 5px; align-items: center; }
+  .escala-iqar i { width: 10px; height: 10px; border-radius: 2px; background: var(--c); display: inline-block; }
+
+  /* ---------- Controles do mapa ---------- */
+  #ctrl-mapa { top: 12px; right: 12px; display: flex; gap: 8px; align-items: flex-start; background: none;
+               box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .grupo { display: flex; padding: 4px; gap: 2px; border-radius: var(--pill); background: var(--vidro);
+           backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: var(--sombra); }
+  .grupo button { border: 0; background: none; border-radius: var(--pill); padding: 7px 12px; cursor: pointer;
+                  color: var(--texto-2); font-size: var(--fs-0); font-weight: 700; white-space: nowrap; }
+  .grupo button:hover { color: var(--texto); }
+  .grupo button[aria-pressed="true"], .grupo button[aria-expanded="true"] { background: var(--rio-600); color: var(--texto); }
+  .zoom { flex-direction: column; border-radius: var(--r-2); }
+  .zoom button { border-radius: var(--r-1); padding: 6px 10px; font-size: 16px; line-height: 1; }
+  .camadas-pop { position: absolute; top: 48px; right: 52px; width: 260px; padding: 12px 14px; border-radius: var(--r-2);
+                 background: var(--vidro); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: var(--sombra); }
+  .camadas-pop label { display: flex; gap: 10px; align-items: center; padding: 5px 0; cursor: pointer; }
+  .camadas-pop h4 { margin: 0 0 4px; font-size: var(--fs-1); }
+  .camadas-pop .legenda { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08);
+                          display: grid; gap: 4px; font-size: var(--fs-0); color: var(--texto-2); }
+  .camadas-pop .legenda div { display: flex; align-items: center; gap: 8px; }
+  input[type="checkbox"] { accent-color: var(--agua); width: 16px; height: 16px; }
+  .anel { width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid var(--c); flex: none; }
+  .ponto { width: 7px; height: 7px; border-radius: 50%; background: #ff8c1a; border: 1px solid #000; margin: 0 2.5px; flex: none; }
+  .traco { width: 14px; height: 0; border-top: 2px solid var(--c, var(--floresta)); flex: none; }
+  .traco.tracejado { border-top-style: dashed; }
+  .escala-vento { display: flex; height: 6px; border-radius: 2px; overflow: hidden; width: 110px; }
+  .escala-vento i { flex: 1; display: block; }
+
+  /* ---------- Linha do tempo ---------- */
+  #tempo { left: calc(12px + 384px + 12px); right: 12px; bottom: 16px; margin: 0 auto; width: fit-content; max-width: calc(100% - 420px);
+           border-radius: var(--pill); padding: 5px; display: flex; align-items: center; gap: 4px; }
+  #tempo .rot { color: var(--texto-3); font-size: 11.5px; padding: 0 6px 0 10px; white-space: nowrap; }
+  #tempo button { border: 0; background: none; border-radius: var(--pill); padding: 7px 11px; cursor: pointer;
+                  color: var(--texto-2); font-size: var(--fs-0); font-weight: 700; white-space: nowrap; }
+  #tempo button:hover { color: var(--texto); }
+  #tempo button[aria-pressed="true"] { background: var(--rio-600); color: var(--texto); }
+  #tempo .agora { color: var(--texto); display: inline-flex; align-items: center; gap: 6px; }
+  #tempo .agora i { width: 8px; height: 8px; border-radius: 50%; background: var(--agua); }
+  #tempo .div { width: 1px; align-self: stretch; background: rgba(255,255,255,.12); margin: 4px 4px; }
+  #tempo button[data-prev][aria-pressed="true"] { background: var(--agua); color: #0b2124; }
+  #tempo [role="group"] { display: flex; flex-wrap: nowrap; gap: 2px; }
+
+  /* Popups */
+  .maplibregl-popup-content { background: var(--rio-900); color: var(--texto); border-radius: var(--r-2); padding: 12px 14px;
+    font: var(--fs-1)/1.45 "Atkinson Hyperlegible", system-ui, sans-serif; box-shadow: var(--sombra); min-width: 230px; }
+  .maplibregl-popup-tip { border-top-color: var(--rio-900) !important; border-bottom-color: var(--rio-900) !important; }
+  .maplibregl-popup-close-button { color: var(--texto-2); font-size: 18px; padding: 2px 8px; }
+  .pop h4 { margin: 0 0 8px; font-size: var(--fs-2); display: flex; gap: 8px; align-items: center; }
+  .pop dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; }
+  .pop dt { color: var(--texto-2); } .pop dd { margin: 0; }
+  .pop .nota { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--rio-700); }
+  .maplibregl-ctrl-attrib { font-size: 10.5px; }
+  .maplibregl-ctrl-bottom-right { bottom: 64px; }
+
+  /* ---------- Celular: gaveta embaixo ---------- */
+  @media (max-width: 820px) {
+    #painel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 46vh; border-radius: var(--r-3) var(--r-3) 0 0;
+              transition: height .25s ease; padding-bottom: env(safe-area-inset-bottom); }
+    #painel.aberto { height: 86vh; }
+    .alca { display: block; border: 0; background: none; padding: 8px 0 0; cursor: pointer; width: 100%; }
+    .alca::before { content: ""; display: block; width: 44px; height: 5px; border-radius: 2px; background: var(--rio-600); margin: 0 auto; }
+    .topo { padding-top: 8px; }
+    #tempo { left: 8px; right: 8px; bottom: calc(46vh + 10px); max-width: calc(100% - 16px); overflow-x: auto;
+             justify-content: flex-start; flex-wrap: nowrap; scrollbar-width: none; }
+    #tempo::-webkit-scrollbar { display: none; }
+    #tempo button { padding: 7px 9px; }
+    #painel.aberto ~ #tempo { display: none; }
+    #tempo .rot { display: none; }
+    #ctrl-mapa { top: 8px; right: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .camadas-pop { right: 0; top: 96px; }
+    .situacao h2 { font-size: 21px; }
+    .maplibregl-ctrl-bottom-right { bottom: calc(46vh + 64px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bussola svg, #painel { transition: none; } .vivo.ok i { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main id="mapa" aria-label="Mapa"></main>
+
+<!-- Painel -->
+<aside id="painel" class="flutuante" aria-label="Situação">
+  <button class="alca" id="alca" aria-label="Expandir ou recolher o painel" aria-expanded="false"></button>
+  <header class="topo">
+    <h1 class="marca">Boitatá <small>FLONA do Tapajós e Baixo Amazonas</small></h1>
+    <span class="vivo" id="vivo"><i></i><span id="vivo-texto">conectando</span></span>
+  </header>
+  <div class="abas" role="tablist">
+    <button role="tab" id="aba-fogo" aria-controls="vista-fogo" aria-selected="true">Fogo e fumaça</button>
+    <button role="tab" id="aba-ar" aria-controls="vista-ar" aria-selected="false">Qualidade do ar</button>
+  </div>
+
+  <div class="vista" id="vista-fogo" role="tabpanel" aria-labelledby="aba-fogo">
+    <section class="situacao" id="situacao" aria-live="polite">
+      <h2 id="sit-titulo">Carregando a situação</h2>
+      <p id="sit-detalhe">Consultando eventos, fontes e vento.</p>
+      <p id="sit-cidade" class="alerta-cidade" hidden></p>
+      <div class="vento-resumo" id="vento-resumo" hidden>
+        <div class="bussola" aria-hidden="true">
+          <svg id="bussola-seta" width="18" height="18" viewBox="0 0 18 18"><path d="M9 1 L14 11 L9.8 9.6 L9.8 17 L8.2 17 L8.2 9.6 L4 11 Z" fill="#63c7bf"/></svg>
+        </div>
+        <div id="vento-texto"></div>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="tit-cidades">
+      <h3 id="tit-cidades">Fumaça a caminho das cidades <span id="cidades-contagem"></span></h3>
+      <ul class="lista" id="lista-cidades"><li class="vazio">Calculando com o vento atual.</li></ul>
+      <p class="metodo" id="cidades-metodo"></p>
+    </section>
+
+    <section class="secao" aria-labelledby="tit-eventos">
+      <h3 id="tit-eventos">Focos de fogo <span id="eventos-contagem"></span></h3>
+      <ul class="lista" id="lista-eventos"></ul>
+      <button class="mais" id="mais-eventos" hidden>Mostrar todos</button>
+    </section>
+
+    <details class="fontes" id="fontes">
+      <summary><span class="sinal" id="fontes-sinal" style="--c:var(--texto-3)"></span><span id="fontes-resumo">Fontes de dados</span></summary>
+      <ul id="fontes-lista"></ul>
+    </details>
+  </div>
+
+  <div class="vista" id="vista-ar" role="tabpanel" aria-labelledby="aba-ar" hidden>
+    <div class="ar-cabeca">
+      <select id="ar-cidade" aria-label="Cidade"></select>
+      <span id="ar-modelo">Previsão CAMS</span>
+    </div>
+    <div class="ar-agora" aria-live="polite">
+      <div class="selo" id="ar-selo" style="--c:var(--rio-600)">–</div>
+      <div><h2 id="ar-titulo">Carregando a previsão</h2><p id="ar-detalhe"></p></div>
+    </div>
+    <div class="ar-linha" id="ar-linha" role="group" aria-label="Horário da previsão"></div>
+    <p class="aviso" id="ar-aviso" hidden></p>
+
+    <section class="secao">
+      <h3>Todas as cidades <span>IQAr pela média de 24 h</span></h3>
+      <table class="tabela-ar" id="tabela-ar"></table>
+      <div class="escala-iqar" id="escala-iqar"></div>
+      <p class="metodo" id="ar-nota"></p>
+    </section>
+  </div>
+</aside>
+
+<!-- Controles do mapa -->
+<div id="ctrl-mapa" class="flutuante">
+  <div class="grupo" role="group" aria-label="Fundo do mapa" id="fundo">
+    <button data-v="mapa" aria-pressed="true">Mapa</button>
+    <button data-v="goes" title="GOES-19, imagem a cada 10 minutos com cerca de 40 minutos de atraso">Satélite agora</button>
+    <button data-v="viirs" title="VIIRS, mosaico do dia anterior, mais nítido">Satélite ontem</button>
+  </div>
+  <div class="grupo"><button id="btn-camadas" aria-expanded="false" aria-controls="camadas">Camadas</button></div>
+  <div class="grupo zoom" role="group" aria-label="Zoom">
+    <button id="zoom-mais" aria-label="Aproximar">+</button><button id="zoom-menos" aria-label="Afastar">−</button>
+  </div>
+  <div class="camadas-pop" id="camadas" hidden>
+    <h4>Mostrar no mapa</h4>
+    <label><input type="checkbox" id="c-eventos" checked> Focos de fogo</label>
+    <label><input type="checkbox" id="c-det" checked> Detecções de cada satélite</label>
+    <label><input type="checkbox" id="c-vento" checked> Setas de vento</label>
+    <label><input type="checkbox" id="c-areas" checked> FLONA, municípios e cidades</label>
+    <div class="legenda">
+      <div><span class="anel" style="--c:var(--brasa)"></span>Fogo confirmado por satélite polar</div>
+      <div><span class="anel" style="--c:var(--ambar)"></span>Fogo preliminar, visto só pelo GOES</div>
+      <div><span class="anel" style="--c:var(--cinza)"></span>Sem foco novo há 24 h</div>
+      <div><span class="ponto"></span>Detecção de um satélite</div>
+      <div><span class="traco"></span>FLONA do Tapajós</div>
+      <div><span class="traco tracejado" style="--c:#6f8f8b"></span>Zona de amortecimento</div>
+      <div><span class="traco tracejado" style="--c:#e0902a"></span>Fumaça a caminho da cidade escolhida</div>
+      <div>Vento <span class="escala-vento"><i style="background:#7dd3fc"></i><i style="background:#38bdf8"></i><i style="background:#f59e0b"></i><i style="background:#ef4444"></i></span> 0 a 30+ km/h</div>
+    </div>
+  </div>
+</div>
+
+<!-- Linha do tempo: histórico de focos à esquerda, previsão à direita -->
+<nav id="tempo" class="flutuante" aria-label="Linha do tempo">
+  <span class="rot">Focos dos últimos</span>
+  <span role="group" aria-label="Período dos focos" id="periodo">
+    <button data-v="6">6 h</button><button data-v="24" aria-pressed="true">24 h</button><button data-v="72">3 dias</button>
+    <button data-v="168">7 dias</button><button data-v="720">30 dias</button>
+  </span>
+  <span class="div" aria-hidden="true"></span>
+  <span role="group" aria-label="Previsão de vento e qualidade do ar" id="previsao">
+    <button data-prev="0" aria-pressed="true" class="agora"><i></i>Agora</button>
+    <button data-prev="3">+3 h</button><button data-prev="6">+6 h</button>
+    <button data-prev="12">+12 h</button><button data-prev="24">+24 h</button>
+  </span>
+  <span class="rot">previsão</span>
+</nav>
+
+<script>
+// ================================================================ dados fixos
+const COR = { preliminar: "#f5b83d", confirmado: "#f0522e", inativo: "#8a9a97", em_combate: "#ff7a00", extinto: "#4fae6a", descartado: "#5f6f6c" };
+const STATUS = { preliminar: "Preliminar", confirmado: "Confirmado", inativo: "Sem foco há 24 h", em_combate: "Em combate", extinto: "Extinto", descartado: "Descartado" };
+const FONTE = { goes19: "GOES-19", viirs_snpp: "VIIRS Suomi NPP", viirs_noaa20: "VIIRS NOAA-20", viirs_noaa21: "VIIRS NOAA-21", modis: "MODIS", inpe: "INPE", firms: "NASA FIRMS" };
+const COR_FONTE = { goes19: "#ff8c1a", viirs_snpp: "#d6336c", viirs_noaa20: "#c2255c", viirs_noaa21: "#a61e4d", modis: "#5c7cfa", inpe: "#e8b300" };
+const DIRECAO = { N: "norte", NE: "nordeste", L: "leste", SE: "sudeste", S: "sul", SO: "sudoeste", O: "oeste", NO: "noroeste" };
+const CATEGORIA = { boa: "Boa", moderada: "Moderada", ruim: "Ruim", muito_ruim: "Muito ruim", pessima: "Péssima" };
+const ROTULO_H = { 0: "Agora", 3: "+3 h", 6: "+6 h", 12: "+12 h", 24: "+24 h" };
+const ATIVOS = new Set(["preliminar", "confirmado", "em_combate"]);
+const ALVO = "Santarém";
+const reduzirMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const celular = () => matchMedia("(max-width: 820px)").matches;
+
+const estado = {
+  aba: "fogo", horas: 24, previsaoH: 0, fundo: "mapa",
+  eventos: null, cidades: null, vento: null, ar: null, arErro: null,
+  cidadeSel: ALVO, arCidade: ALVO, mostrarTodos: false, temFlona: false, ultimaAtualizacao: null, falhaApi: null,
+};
+const vazio = { type: "FeatureCollection", features: [] };
+const $ = id => document.getElementById(id);
+
+// ================================================================ formatação
+const hora = d => new Date(d).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+function dataHora(iso) {
+  const d = new Date(iso), hoje = new Date();
+  if (d.toDateString() === hoje.toDateString()) return `hoje às ${hora(d)}`;
+  if (new Date(hoje - 864e5).toDateString() === d.toDateString()) return `ontem às ${hora(d)}`;
+  if (new Date(+hoje + 864e5).toDateString() === d.toDateString()) return `amanhã às ${hora(d)}`;
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }) + ` às ${hora(d)}`;
+}
+const haQuanto = min => min == null ? "nunca" : min < 1 ? "agora" : min < 60 ? `há ${min} min`
+  : min < 48 * 60 ? `há ${Math.round(min / 60)} h` : `há ${Math.round(min / 1440)} dias`;
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const descPeriodo = h => h < 24 ? `nas últimas ${h} horas` : h === 24 ? "nas últimas 24 horas" : `nos últimos ${h / 24} dias`;
+const fmtHoras = h => h < 1 ? "menos de 1 h" : `cerca de ${Math.round(h)} h`;
+const num = v => String(v).replace(".", ",");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const corAr = c => c ? `var(--q-${c})` : "var(--rio-700)";
+function onde(p) {
+  if (p.zona === "flona") return "dentro da FLONA" + (p.municipio ? ` (${p.municipio})` : "");
+  if (p.zona === "buffer") return "na zona de amortecimento" + (p.municipio ? ` (${p.municipio})` : "");
+  if (p.municipio) return `em ${p.municipio}`;
+  return p.zona === "fora" ? "fora da FLONA" : "";
+}
+async function json(url) {
+  const r = await fetch(url);
+  if (!r.ok) { let m = `HTTP ${r.status}`; try { m = (await r.json()).detail || m; } catch {} throw new Error(m); }
+  return r.json();
+}
+
+// ================================================================ mapa
+const ontemISO = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+const mapa = new maplibregl.Map({ container: "mapa", style: "https://tiles.openfreemap.org/styles/positron",
+  center: [-54.5, -2.8], zoom: 7, attributionControl: { compact: true } });
+mapa.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+$("zoom-mais").onclick = () => mapa.zoomIn();
+$("zoom-menos").onclick = () => mapa.zoomOut();
+
+function horaGoes() { const t = new Date(Date.now() - 50 * 60_000); t.setUTCMinutes(t.getUTCMinutes() - t.getUTCMinutes() % 10, 0, 0); return t; }
+function urlGoes() {
+  const t = horaGoes().toISOString().slice(0, 19) + "Z";
+  return "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0" +
+    "&LAYERS=GOES-East_ABI_GeoColor&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}" +
+    `&WIDTH=512&HEIGHT=512&FORMAT=image/png&TRANSPARENT=TRUE&TIME=${t}`;
+}
+function criarSeta() {
+  const n = 48, c = document.createElement("canvas"); c.width = c.height = n;
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.beginPath();
+  g.moveTo(n / 2, 4); g.lineTo(n - 12, 22); g.lineTo(n / 2 + 4, 20); g.lineTo(n / 2 + 4, n - 4);
+  g.lineTo(n / 2 - 4, n - 4); g.lineTo(n / 2 - 4, 20); g.lineTo(12, 22); g.closePath(); g.fill();
+  return g.getImageData(0, 0, n, n);
+}
+const corPor = (prop, tabela, padrao) => ["match", ["get", prop], ...Object.entries(tabela).flat(), padrao];
+const visivel = v => v ? "visible" : "none";
+
+mapa.on("load", async () => {
+  mapa.addSource("viirs", { type: "raster", tileSize: 256, maxzoom: 9, attribution: "Imagem: NASA GIBS, VIIRS NOAA-20",
+    tiles: [`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/${ontemISO}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`] });
+  mapa.addLayer({ id: "viirs", type: "raster", source: "viirs", layout: { visibility: "none" } });
+  mapa.addSource("goes", { type: "raster", tileSize: 512, tiles: [urlGoes()], attribution: "Imagem: NASA GIBS, NOAA GOES-19 GeoColor (CIRA)" });
+  mapa.addLayer({ id: "goes", type: "raster", source: "goes", layout: { visibility: "none" } });
+
+  mapa.addSource("areas", { type: "geojson", data: vazio });
+  mapa.addLayer({ id: "areas-municipio", type: "line", source: "areas", filter: ["==", ["get", "tipo"], "municipio"],
+    paint: { "line-color": "#9aa9a6", "line-width": 0.8 } });
+  mapa.addLayer({ id: "areas-fill", type: "fill", source: "areas", filter: ["==", ["get", "tipo"], "flona"],
+    paint: { "fill-color": "#4fae6a", "fill-opacity": 0.08 } });
+  mapa.addLayer({ id: "areas-borda", type: "line", source: "areas", filter: ["==", ["get", "tipo"], "flona"],
+    paint: { "line-color": "#2f8a4a", "line-width": 2 } });
+  mapa.addLayer({ id: "areas-buffer", type: "line", source: "areas", filter: ["==", ["get", "tipo"], "buffer"],
+    paint: { "line-color": "#6f8f8b", "line-width": 1.2, "line-dasharray": [3, 2] } });
+
+  mapa.addSource("rotas", { type: "geojson", data: vazio });
+  mapa.addLayer({ id: "rotas", type: "line", source: "rotas",
+    paint: { "line-color": "#e0902a", "line-width": 1.6, "line-dasharray": [2, 2], "line-opacity": 0.9 } });
+
+  // Vento. Rótulos em fontes de dados próprias: se as fontes de texto falharem, só eles somem.
+  mapa.addImage("seta", criarSeta(), { sdf: true });
+  mapa.addSource("vento", { type: "geojson", data: vazio, attribution: "Vento: Open-Meteo (CC BY 4.0)" });
+  mapa.addLayer({ id: "vento", type: "symbol", source: "vento",
+    layout: { "icon-image": "seta", "icon-rotate": ["get", "rumo"], "icon-rotation-alignment": "map",
+      "icon-allow-overlap": true, "icon-ignore-placement": true,
+      "icon-size": ["interpolate", ["linear"], ["get", "vel"], 0, 0.35, 10, 0.48, 25, 0.7] },
+    paint: { "icon-color": ["step", ["get", "vel"], "#7dd3fc", 10, "#38bdf8", 20, "#f59e0b", 30, "#ef4444"],
+      "icon-opacity": 0.7 } });
+  mapa.addSource("vento-rotulo", { type: "geojson", data: vazio });
+  mapa.addLayer({ id: "vento-rotulo", type: "symbol", source: "vento-rotulo", minzoom: 9,
+    layout: { "text-field": ["concat", ["to-string", ["round", ["get", "vel"]]], " km/h"], "text-font": ["Noto Sans Regular"],
+      "text-size": 10, "text-offset": [0, 1.5] },
+    paint: { "text-color": "#0f2a2e", "text-halo-color": "#fff", "text-halo-width": 1.2 } });
+
+  mapa.addSource("det", { type: "geojson", data: vazio });
+  mapa.addLayer({ id: "det-pixel", type: "circle", source: "det", minzoom: 9,
+    paint: { "circle-color": corPor("fonte", COR_FONTE, "#999"), "circle-opacity": 0.1, "circle-stroke-width": 1,
+      "circle-stroke-color": corPor("fonte", COR_FONTE, "#999"), "circle-stroke-opacity": 0.45,
+      "circle-radius": ["interpolate", ["exponential", 2], ["zoom"],
+        9, ["/", ["coalesce", ["get", "pixel_m"], 375], 2 * 305], 16, ["/", ["coalesce", ["get", "pixel_m"], 375], 2 * 2.38]] } });
+  mapa.addLayer({ id: "det", type: "circle", source: "det",
+    paint: { "circle-color": corPor("fonte", COR_FONTE, "#999"), "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 2.5, 10, 4.5, 14, 6],
+      "circle-stroke-width": 1, "circle-stroke-color": "#1a1a1a" } });
+
+  mapa.addSource("ev", { type: "geojson", data: vazio });
+  mapa.addLayer({ id: "ev-halo", type: "circle", source: "ev", filter: ["in", ["get", "status"], ["literal", [...ATIVOS]]],
+    paint: { "circle-color": corPor("status", COR, "#999"), "circle-opacity": 0.16, "circle-blur": 0.4,
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 14, 10, 26, 14, 40] } });
+  mapa.addLayer({ id: "ev", type: "circle", source: "ev",
+    paint: { "circle-color": "rgba(0,0,0,0)", "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 7, 10, 13, 14, 20],
+      "circle-stroke-width": ["match", ["get", "status"], "confirmado", 3.5, "preliminar", 2.5, 2],
+      "circle-stroke-color": corPor("status", COR, "#999") } });
+
+  mapa.addSource("ar", { type: "geojson", data: vazio, attribution: "Qualidade do ar: CAMS (Copernicus), via Open-Meteo" });
+  mapa.addLayer({ id: "ar", type: "circle", source: "ar", layout: { visibility: "none" },
+    paint: { "circle-color": ["get", "cor"], "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 10, 10, 17],
+      "circle-stroke-color": "#0f2a2e", "circle-stroke-width": 2, "circle-opacity": 0.95 } });
+  mapa.addLayer({ id: "cidade", type: "circle", source: "areas", filter: ["==", ["get", "tipo"], "cidade"],
+    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 3.5, 10, 6], "circle-color": "#0f2a2e",
+      "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 } });
+  mapa.addSource("cidade-rotulo", { type: "geojson", data: vazio });
+  mapa.addLayer({ id: "cidade-rotulo", type: "symbol", source: "cidade-rotulo",
+    layout: { "text-field": ["get", "nome"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-offset": [0, -1.2], "text-anchor": "bottom" },
+    paint: { "text-color": "#0f2a2e", "text-halo-color": "#ffffff", "text-halo-width": 1.6 } });
+
+  mapa.on("click", "ev", e => abrirEvento(e.features[0], e.lngLat));
+  mapa.on("click", "det", e => {
+    if (mapa.queryRenderedFeatures(e.point, { layers: ["ev"] }).length) return;
+    const p = e.features[0].properties, [lon, lat] = e.features[0].geometry.coordinates;
+    const frp = p.frp_mw != null && p.frp_mw !== "null" ? `${num((+p.frp_mw).toFixed(1))} MW` : "não informada";
+    popup(e.lngLat, `<div class="pop"><h4>Detecção ${esc(FONTE[p.fonte] || p.fonte)}</h4><dl>
+      <dt>Observada</dt><dd>${dataHora(p.observado_em)}</dd><dt>Pixel</dt><dd>${p.pixel_m ? Math.round(p.pixel_m) + " m" : "não informado"}</dd>
+      <dt>Potência</dt><dd>${frp}</dd><dt>Posição</dt><dd>${num(lat.toFixed(4))}; ${num(lon.toFixed(4))}</dd></dl></div>`);
+  });
+  mapa.on("click", "ar", e => { estado.arCidade = e.features[0].properties.nome; desenharAr(); });
+  for (const id of ["ev", "det", "ar"]) {
+    mapa.on("mouseenter", id, () => mapa.getCanvas().style.cursor = "pointer");
+    mapa.on("mouseleave", id, () => mapa.getCanvas().style.cursor = "");
+  }
+
+  await carregarAreas();
+  await Promise.all([atualizar(), atualizarVento(), atualizarAr()]);
+  setInterval(atualizar, 60_000);
+  setInterval(atualizarVento, 10 * 60_000);
+  setInterval(atualizarAr, 15 * 60_000);
+  setInterval(() => mapa.getSource("goes").setTiles([urlGoes()]), 10 * 60_000);
+  setInterval(desenharVivo, 30_000);
+});
+
+const popup = (lngLat, html) => new maplibregl.Popup({ maxWidth: "300px" }).setLngLat(lngLat).setHTML(html).addTo(mapa);
+
+function abrirEvento(f, lngLat) {
+  const p = typeof f.properties.fontes === "string" ? { ...f.properties, fontes: JSON.parse(f.properties.fontes || "[]") } : f.properties;
+  const local = onde(p);
+  popup(lngLat || f.geometry.coordinates, `<div class="pop">
+    <h4><span class="anel" style="--c:${COR[p.status] || "#999"}"></span>${STATUS[p.status] || p.status}${local ? ", " + local : ""}</h4>
+    <dl><dt>Confiança</dt><dd>${p.confianca} de 100</dd>
+      <dt>Detecções</dt><dd>${plural(p.n_deteccoes, "detecção", "detecções")} de ${p.fontes.map(x => FONTE[x] || x).join(", ")}</dd>
+      <dt>Primeira</dt><dd>${dataHora(p.primeira_deteccao)}</dd><dt>Última</dt><dd>${dataHora(p.ultima_deteccao)}</dd>
+      ${p.cidade_proxima ? `<dt>Cidade</dt><dd>${esc(p.cidade_proxima)} a ${num(p.dist_cidade_km)} km</dd>` : ""}
+      <dt>Evento</dt><dd>nº ${p.id}</dd></dl>${notaVento(f.geometry.coordinates)}</div>`);
+}
+function leituraVento(props) {
+  return estado.previsaoH === 0 ? props.atual : (props.previsao[estado.previsaoH] || props.previsao.at(-1) || props.atual);
+}
+function notaVento([lon, lat]) {
+  const v = estado.vento; if (!v || !v.features.length) return "";
+  let m = null;
+  for (const f of v.features) { const d = (f.geometry.coordinates[0] - lon) ** 2 + (f.geometry.coordinates[1] - lat) ** 2; if (!m || d < m.d) m = { d, a: f.properties.atual }; }
+  const a = m.a, raj = a.rajada_kmh ? `, rajadas de ${Math.round(a.rajada_kmh)}` : "";
+  return `<p class="nota">Vento de ${Math.round(a.velocidade_kmh)} km/h vindo de ${DIRECAO[a.de]}${raj}. Fogo e fumaça tendem a seguir para ${DIRECAO[a.para]}.</p>`;
+}
+
+// ================================================================ carregamento
+async function carregarAreas() {
+  try {
+    const geo = await json("/api/v1/areas");
+    mapa.getSource("areas").setData(geo);
+    mapa.getSource("cidade-rotulo").setData({ type: "FeatureCollection", features: geo.features.filter(f => f.properties.tipo === "cidade") });
+    estado.temFlona = geo.features.some(f => f.properties.tipo === "flona");
+    const b = new maplibregl.LngLatBounds();
+    if (geo.features.length) { const vis = c => typeof c[0] === "number" ? b.extend(c) : c.forEach(vis); geo.features.forEach(f => vis(f.geometry.coordinates)); }
+    else { const [o, s, l, n] = (await json("/api/v1/config")).regiao_bbox; b.extend([o, s]); b.extend([l, n]); }
+    enquadrar(b, 0);
+  } catch (e) { console.error(e); }
+}
+function enquadrar(caixa, duracao = 1200, maxZoom = 12) {
+  const pad = celular() ? { top: 70, bottom: innerHeight * 0.48, left: 20, right: 20 } : { top: 70, bottom: 80, left: 410, right: 30 };
+  mapa.fitBounds(caixa, { padding: pad, maxZoom, duration: reduzirMovimento ? 0 : duracao });
+}
+async function atualizar() {
+  try {
+    const h = estado.horas;
+    const [det, ev, st, cid] = await Promise.all([
+      json(`/api/v1/deteccoes?horas=${h}&limite=20000`), json(`/api/v1/eventos?horas=${h}&limite=20000`),
+      json("/api/v1/status"), json("/api/v1/cidades").catch(() => null)]);
+    mapa.getSource("det").setData(det);
+    mapa.getSource("ev").setData(ev);
+    estado.eventos = ev; estado.cidades = cid; estado.status = st;
+    estado.ultimaAtualizacao = new Date(); estado.falhaApi = null;
+    desenharSituacao(); desenharEventos(); desenharFontes(); desenharCidades();
+  } catch (e) { estado.falhaApi = e.message; }
+  desenharVivo();
+}
+async function atualizarVento() {
+  try { estado.vento = await json("/api/v1/vento"); } catch (e) { estado.vento = null; estado.ventoErro = e.message; }
+  desenharVento();
+}
+async function atualizarAr() {
+  try { estado.ar = await json("/api/v1/qualidade-ar"); estado.arErro = null; } catch (e) { estado.arErro = e.message; }
+  desenharAr();
+}
+
+// ================================================================ painel: fogo
+function desenharVivo() {
+  const el = $("vivo"), t = $("vivo-texto");
+  const paradas = (estado.status?.fontes || []).filter(f => !f.ultima_execucao_ok || (f.minutos_sem_sucesso ?? 9999) > 120);
+  el.classList.remove("ok");
+  if (estado.falhaApi) { el.style.setProperty("--c", "#ff6b4a"); t.textContent = "sem conexão com a API"; return; }
+  if (!estado.ultimaAtualizacao) { t.textContent = "conectando"; return; }
+  if (paradas.length) { el.style.setProperty("--c", "var(--ambar)"); t.textContent = `${plural(paradas.length, "fonte parada", "fontes paradas")}`; return; }
+  el.style.setProperty("--c", "var(--ok)"); el.classList.add("ok");
+  const min = Math.floor((Date.now() - estado.ultimaAtualizacao) / 60_000);
+  t.textContent = min < 1 ? "ao vivo" : `atualizado há ${min} min`;
+}
+
+function desenharSituacao() {
+  const ativos = estado.eventos.features.map(f => f.properties).filter(p => ATIVOS.has(p.status));
+  const naFlona = ativos.filter(p => p.zona === "flona"), noBuffer = ativos.filter(p => p.zona === "buffer");
+  const confFlona = naFlona.filter(p => p.status === "confirmado").length;
+  let titulo, detalhe, cor;
+  if (!estado.temFlona) {
+    titulo = ativos.length ? plural(ativos.length, "foco ativo na região", "focos ativos na região") : "Nenhum foco ativo na região";
+    detalhe = "O limite oficial da FLONA ainda não foi carregado, então não dá para separar dentro e fora.";
+    cor = ativos.some(p => p.status === "confirmado") ? "var(--brasa)" : ativos.length ? "var(--ambar)" : "var(--ok)";
+  } else if (naFlona.length) {
+    titulo = plural(naFlona.length, "foco ativo dentro da FLONA", "focos ativos dentro da FLONA");
+    detalhe = confFlona === naFlona.length ? "Todos confirmados por satélite polar."
+      : confFlona ? `${plural(confFlona, "confirmado", "confirmados")}, o resto aguarda confirmação.`
+      : "Ainda preliminar: só o GOES-19 viu. Aguardando passagem do VIIRS.";
+    if (noBuffer.length) detalhe += ` Mais ${noBuffer.length} na zona de amortecimento.`;
+    cor = confFlona ? "var(--brasa)" : "var(--ambar)";
+  } else if (noBuffer.length) {
+    titulo = "Nenhum foco dentro da FLONA";
+    detalhe = `${plural(noBuffer.length, "foco ativo", "focos ativos")} na zona de amortecimento, a até 10 km do limite.`;
+    cor = "var(--ambar)";
+  } else {
+    titulo = "Nenhum foco dentro da FLONA";
+    detalhe = ativos.length ? `${plural(ativos.length, "foco ativo", "focos ativos")} em outros pontos da região.` : `Nenhum foco ativo na região ${descPeriodo(estado.horas)}.`;
+    cor = "var(--ok)";
+  }
+  const paradas = estado.status.fontes.filter(f => !f.ultima_execucao_ok || (f.minutos_sem_sucesso ?? 9999) > 120);
+  if (paradas.length) detalhe += ` Atenção: ${paradas.map(f => FONTE[f.fonte] || f.fonte).join(" e ")} sem dados recentes.`;
+  const goes = estado.status.fontes.find(f => f.fonte === "goes19");
+  if (goes?.cobertura_nuvem_pct >= 50) detalhe += ` Nuvens cobrem ${Math.round(goes.cobertura_nuvem_pct)}% da região no GOES-19.`;
+  $("sit-titulo").textContent = titulo; $("sit-detalhe").textContent = detalhe;
+  $("situacao").style.setProperty("--cor-sit", cor);
+}
+
+function desenharEventos() {
+  const todos = [...estado.eventos.features].sort((a, b) => {
+    const peso = p => (ATIVOS.has(p.status) ? 0 : 3) + (p.zona === "flona" ? 0 : p.zona === "buffer" ? 1 : 2);
+    return peso(a.properties) - peso(b.properties) || b.properties.ultima_deteccao.localeCompare(a.properties.ultima_deteccao);
+  });
+  const ativos = todos.filter(f => ATIVOS.has(f.properties.status)).length;
+  $("eventos-contagem").textContent = `${ativos} ativos, ${todos.length - ativos} encerrados`;
+  const lista = estado.mostrarTodos ? todos : todos.slice(0, 10), ul = $("lista-eventos");
+  if (!todos.length) {
+    ul.innerHTML = `<li class="vazio">Nenhum foco ${descPeriodo(estado.horas)}. Escolha um período maior na linha do tempo para ver o histórico.</li>`;
+    $("mais-eventos").hidden = true; return;
+  }
+  ul.innerHTML = lista.map((f, i) => {
+    const p = f.properties, local = onde(p);
+    return `<li class="${ATIVOS.has(p.status) ? "" : "inativo"}"><button data-i="${i}">
+      <span class="barra" style="--c:${COR[p.status] || "#999"}"></span>
+      <span><span class="titulo">${STATUS[p.status] || p.status}${local ? ", " + local : ""}</span>
+        <span class="sub">${plural(p.n_deteccoes, "detecção", "detecções")} de ${plural((p.fontes || []).length, "fonte", "fontes")}, última ${dataHora(p.ultima_deteccao)}</span></span>
+      <span class="valor">${p.confianca}<small>confiança</small></span></button></li>`;
+  }).join("");
+  ul.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const f = lista[+b.dataset.i];
+    mapa.flyTo({ center: f.geometry.coordinates, zoom: 12, padding: celular() ? { bottom: innerHeight * 0.48 } : { left: 400 }, duration: reduzirMovimento ? 0 : 1200 });
+    abrirEvento(f); recolherNoCelular();
+  });
+  $("mais-eventos").hidden = todos.length <= 10;
+  $("mais-eventos").textContent = estado.mostrarTodos ? "Mostrar menos" : `Mostrar todos os ${todos.length}`;
+}
+
+function desenharCidades() {
+  const cid = estado.cidades, ev = estado.eventos, ul = $("lista-cidades"), aviso = $("sit-cidade");
+  if (!cid) { ul.innerHTML = '<li class="vazio">Não foi possível calcular agora. Nova tentativa em 1 minuto.</li>'; return; }
+  if (!cid.cidades.length) { ul.innerHTML = '<li class="vazio">Nenhuma cidade carregada. Rode o script carregar_regiao para incluir Santarém e os municípios vizinhos.</li>'; aviso.hidden = true; return; }
+  const alvo = cid.cidades.find(c => c.nome === ALVO);
+  const outras = cid.cidades.filter(c => c.focos_a_caminho > 0 && c.nome !== ALVO).sort((a, b) => a.primeira_chegada_h - b.primeira_chegada_h);
+  const lista = [alvo, ...outras].filter(Boolean);
+  $("cidades-contagem").textContent = `${cid.cidades.length} monitoradas`;
+  $("cidades-metodo").textContent = cid.vento_disponivel
+    ? "Estimativa pela direção do vento no local de cada foco, em linha reta. Não mede a concentração da fumaça."
+    : "Sem dados de vento no momento, então não dá para estimar a direção da fumaça.";
+  ul.innerHTML = lista.map((c, i) => {
+    const sel = c.nome === estado.cidadeSel ? ' class="sel"' : "";
+    if (!c.focos_a_caminho) return `<li${sel}><button data-i="${i}"><span class="barra" style="--c:var(--ok)"></span>
+      <span><span class="titulo">${esc(c.nome)}</span><span class="sub">Nenhuma fumaça a caminho com o vento atual</span></span>
+      <span class="valor quieto">livre</span></button></li>`;
+    const origens = [...new Set(c.rotas.map(r => r.municipio_origem).filter(Boolean))].slice(0, 3);
+    return `<li${sel}><button data-i="${i}"><span class="barra" style="--c:var(--ambar)"></span>
+      <span><span class="titulo">${esc(c.nome)}</span><span class="sub">${plural(c.focos_a_caminho, "foco", "focos")} a favor do vento${origens.length ? ", vindo de " + origens.map(esc).join(", ") : ""}</span></span>
+      <span class="valor ambar">${fmtHoras(c.primeira_chegada_h)}</span></button></li>`;
+  }).join("") + (outras.length ? "" : `<li class="vazio">Nenhuma das outras ${cid.cidades.length - 1} cidades tem fumaça a caminho.</li>`);
+  ul.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const c = lista[+b.dataset.i]; estado.cidadeSel = c.nome; desenharCidades();
+    const pos = new Map(ev.features.map(f => [f.properties.id, f.geometry.coordinates]));
+    const caixa = new maplibregl.LngLatBounds([c.lon, c.lat], [c.lon, c.lat]);
+    c.rotas.forEach(r => pos.has(r.evento_id) && caixa.extend(pos.get(r.evento_id)));
+    enquadrar(caixa, 1200, 9); recolherNoCelular();
+  });
+  const pos = new Map(ev.features.map(f => [f.properties.id, f.geometry.coordinates]));
+  mapa.getSource("rotas").setData({ type: "FeatureCollection", features: cid.cidades.filter(c => c.nome === estado.cidadeSel)
+    .flatMap(c => c.rotas.filter(r => pos.has(r.evento_id)).map(r => ({ type: "Feature", properties: {},
+      geometry: { type: "LineString", coordinates: [pos.get(r.evento_id), [c.lon, c.lat]] } }))) });
+  if (alvo && alvo.focos_a_caminho) {
+    aviso.hidden = false;
+    aviso.textContent = `Fumaça a caminho de ${ALVO}: ${plural(alvo.focos_a_caminho, "foco", "focos")} a favor do vento, a primeira pode chegar em ${fmtHoras(alvo.primeira_chegada_h)}.`;
+  } else aviso.hidden = true;
+}
+
+function desenharFontes() {
+  const fs = estado.status.fontes, ul = $("fontes-lista");
+  const paradas = fs.filter(f => !f.ultima_execucao_ok || (f.minutos_sem_sucesso ?? 9999) > 120);
+  $("fontes-sinal").style.setProperty("--c", !fs.length ? "var(--texto-3)" : paradas.length ? "var(--ambar)" : "var(--ok)");
+  $("fontes-resumo").textContent = !fs.length ? "Nenhuma coleta ainda"
+    : paradas.length ? `${plural(paradas.length, "fonte com problema", "fontes com problema")} de ${fs.length}` : `Todas as ${fs.length} fontes de dados no ar`;
+  if (paradas.length) $("fontes").open = true;
+  ul.innerHTML = !fs.length ? '<li class="vazio" style="display:block">Confira se o worker está rodando.</li>' : fs.map(f => {
+    const a = f.minutos_sem_sucesso, cor = !f.ultima_execucao_ok ? "#ff6b4a" : a != null && a > 120 ? "var(--ambar)" : "var(--ok)";
+    const nuvem = f.cobertura_nuvem_pct != null ? `, nuvens ${Math.round(f.cobertura_nuvem_pct)}%` : "";
+    const erro = !f.ultima_execucao_ok && f.erro ? `<span class="erro">Última tentativa falhou: ${esc(f.erro.slice(0, 140))}</span>` : "";
+    return `<li><span class="sinal" style="--c:${cor}"></span><span>${FONTE[f.fonte] || esc(f.fonte)}</span>
+      <span class="quando">${f.ultimo_sucesso ? "dados " + haQuanto(a) : "sem dados"}${nuvem}</span>${erro}</li>`;
+  }).join("");
+}
+
+function desenharVento() {
+  const v = estado.vento;
+  if (!v) { $("vento-resumo").hidden = false; $("vento-texto").textContent = `Vento indisponível${estado.ventoErro ? ": " + estado.ventoErro : ""}.`; return; }
+  const feats = v.features.map(f => { const l = leituraVento(f.properties);
+    return { type: "Feature", geometry: f.geometry, properties: { vel: l.velocidade_kmh, rumo: (l.direcao_graus + 180) % 360 } }; });
+  const fc = { type: "FeatureCollection", features: feats };
+  mapa.getSource("vento")?.setData(fc); mapa.getSource("vento-rotulo")?.setData(fc);
+  const c = mapa.getCenter();
+  const centro = v.features.reduce((a, f) => { const d = (f.geometry.coordinates[0] - c.lng) ** 2 + (f.geometry.coordinates[1] - c.lat) ** 2; return !a || d < a.d ? { f, d } : a; }, null).f;
+  const l = leituraVento(centro.properties);
+  const quando = estado.previsaoH === 0 ? "Agora" : `Previsão para ${dataHora(l.hora + "Z")}`;
+  $("vento-resumo").hidden = false;
+  $("bussola-seta").style.transform = `rotate(${(l.direcao_graus + 180) % 360}deg)`;
+  $("vento-texto").innerHTML = `${quando}: vento de ${Math.round(l.velocidade_kmh)} km/h vindo de ${DIRECAO[l.de]}. A fumaça segue para <strong>${DIRECAO[l.para]}</strong>.`;
+}
+
+// ================================================================ painel: qualidade do ar
+function desenharAr() {
+  const ar = estado.ar;
+  if (estado.arErro || !ar || !ar.cidades.length) {
+    $("ar-titulo").textContent = estado.arErro ? "Previsão indisponível" : "Nenhuma cidade carregada";
+    $("ar-detalhe").textContent = estado.arErro ? `${estado.arErro}. Nova tentativa em 15 minutos.` : "Rode o script carregar_regiao para incluir as cidades.";
+    return;
+  }
+  const nomes = ar.cidades.map(c => c.nome);
+  if (!nomes.includes(estado.arCidade)) estado.arCidade = nomes.includes(ALVO) ? ALVO : nomes[0];
+  const sel = $("ar-cidade");
+  if (sel.options.length !== nomes.length) sel.innerHTML = nomes.map(n => `<option>${esc(n)}</option>`).join("");
+  sel.value = estado.arCidade;
+
+  const c = ar.cidades.find(x => x.nome === estado.arCidade);
+  const p = c.previsoes.find(x => x.horizonte_h === estado.previsaoH) || c.previsoes[0];
+  const cat = p.iqar?.categoria;
+  $("ar-selo").style.setProperty("--c", corAr(cat)); $("ar-selo").textContent = p.iqar ? p.iqar.indice : "–";
+  const quando = p.horizonte_h === 0 ? "agora" : dataHora(p.hora).replace("hoje ", "");
+  $("ar-titulo").textContent = p.iqar ? `Qualidade ${CATEGORIA[cat].toLowerCase()} ${quando}` : "Sem dados suficientes";
+  $("ar-detalhe").textContent = p.pm25 != null
+    ? `PM2.5 de ${num(p.pm25)} µg/m³ naquela hora; média de 24 h de ${num(p.media24_pm25)} µg/m³ (IQAr ${p.iqar.indice}).`
+    : "O modelo não trouxe valor para esse horário.";
+  $("ar-modelo").textContent = `CAMS, grade de ~${ar.resolucao_km} km`;
+  $("ar-linha").innerHTML = c.previsoes.map(x => { const k = x.iqar?.categoria;
+    return `<button data-h="${x.horizonte_h}" style="--c:${corAr(k)}" aria-pressed="${x.horizonte_h === estado.previsaoH}">
+      <span class="h">${ROTULO_H[x.horizonte_h] || "+" + x.horizonte_h + " h"}</span><span class="cat">${k ? CATEGORIA[k] : "sem dado"}</span>
+      <span class="v">${x.pm25 != null ? Math.round(x.pm25) + " µg/m³" : "–"}</span>
+      ${x.fumaca_local_ate_aqui ? '<span class="alerta" title="Fumaça de focos detectados pode chegar até este horário">⚠ fumaça</span>' : ""}</button>`; }).join("");
+  $("ar-linha").querySelectorAll("button").forEach(b => b.onclick = () => escolherPrevisao(+b.dataset.h));
+  const aviso = $("ar-aviso");
+  aviso.hidden = !c.focos_a_caminho;
+  if (c.focos_a_caminho) aviso.textContent = `O Boitatá vê ${plural(c.focos_a_caminho, "foco", "focos")} com fumaça a caminho de ${c.nome}, chegada estimada em ${fmtHoras(c.primeira_chegada_h)}. O modelo pode não ter incluído focos das últimas horas: o ar pode ficar pior do que a previsão a partir desse horário.`;
+
+  const val = (cid, h) => cid.previsoes.find(x => x.horizonte_h === h)?.iqar?.indice ?? -1;
+  const ordem = [...ar.cidades].sort((a, b) => val(b, estado.previsaoH) - val(a, estado.previsaoH));
+  const hs = c.previsoes.map(x => x.horizonte_h);
+  $("tabela-ar").innerHTML = `<thead><tr><th>Cidade</th>${hs.map(h => `<th class="${h === estado.previsaoH ? "ativo" : ""}">${ROTULO_H[h]}</th>`).join("")}</tr></thead><tbody>` +
+    ordem.map(cid => `<tr data-nome="${esc(cid.nome)}" class="${cid.nome === estado.arCidade ? "sel" : ""}"><td>${esc(cid.nome)}${cid.focos_a_caminho ? " ⚠" : ""}</td>` +
+      cid.previsoes.map(x => { const k = x.iqar?.categoria;
+        return `<td><span class="cel${k ? "" : " sem"}" style="--c:${corAr(k)}" title="${k ? CATEGORIA[k] : "sem dado"}">${x.iqar ? x.iqar.indice : "–"}</span></td>`; }).join("") + "</tr>").join("") + "</tbody>";
+  $("tabela-ar").querySelectorAll("tr[data-nome]").forEach(tr => tr.onclick = () => { estado.arCidade = tr.dataset.nome; desenharAr(); });
+  $("escala-iqar").innerHTML = Object.entries(CATEGORIA).map(([k, n]) => `<span><i style="--c:${corAr(k)}"></i>${n}</span>`).join("");
+  $("ar-nota").innerHTML = `Previsão de PM2.5 do modelo CAMS (Copernicus), via Open-Meteo, classificada pelo IQAr da Resolução Conama 506/2024. ` +
+    `⚠ marca cidades com fumaça de focos detectados a caminho. <a href="${ar.recomendacoes_url}" target="_blank" rel="noopener">Recomendações do Ministério da Saúde para cada nível</a>.`;
+
+  const raiz = getComputedStyle(document.documentElement);
+  mapa.getSource("ar")?.setData({ type: "FeatureCollection", features: ar.cidades.map(cid => {
+    const k = cid.previsoes.find(y => y.horizonte_h === estado.previsaoH)?.iqar?.categoria;
+    return { type: "Feature", geometry: { type: "Point", coordinates: [cid.lon, cid.lat] },
+      properties: { nome: cid.nome, cor: raiz.getPropertyValue(`--q-${k}`).trim() || "#6f8f8b" } }; }) });
+}
+
+// ================================================================ controles
+function marcar(grupo, valor, atributo = "v") {
+  grupo.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset[atributo] === String(valor))));
+}
+function escolherPrevisao(h) {
+  estado.previsaoH = h; marcar($("previsao"), h, "prev");
+  desenharVento(); desenharAr();
+}
+$("periodo").onclick = e => { const b = e.target.closest("button"); if (!b) return; estado.horas = +b.dataset.v; marcar($("periodo"), b.dataset.v); atualizar(); };
+$("previsao").onclick = e => { const b = e.target.closest("button"); if (b) escolherPrevisao(+b.dataset.prev); };
+$("fundo").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return; const v = b.dataset.v; estado.fundo = v; marcar($("fundo"), v);
+  if (v === "goes") { mapa.getSource("goes").setTiles([urlGoes()]); b.textContent = `Satélite ${hora(horaGoes())}`; }
+  mapa.setLayoutProperty("goes", "visibility", visivel(v === "goes"));
+  mapa.setLayoutProperty("viirs", "visibility", visivel(v === "viirs"));
+};
+$("btn-camadas").onclick = () => { const p = $("camadas"); p.hidden = !p.hidden; $("btn-camadas").setAttribute("aria-expanded", String(!p.hidden)); };
+document.addEventListener("click", e => {
+  if (!$("camadas").hidden && !e.target.closest("#camadas") && !e.target.closest("#btn-camadas")) { $("camadas").hidden = true; $("btn-camadas").setAttribute("aria-expanded", "false"); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("camadas").hidden) { $("camadas").hidden = true; $("btn-camadas").focus(); } });
+const alternar = (id, camadas) => $(id).onchange = e => camadas.forEach(c => mapa.setLayoutProperty(c, "visibility", visivel(e.target.checked)));
+alternar("c-areas", ["areas-fill", "areas-borda", "areas-buffer", "areas-municipio", "cidade", "cidade-rotulo"]);
+alternar("c-eventos", ["ev", "ev-halo", "rotas"]);
+alternar("c-det", ["det", "det-pixel"]);
+alternar("c-vento", ["vento", "vento-rotulo"]);
+$("mais-eventos").onclick = () => { estado.mostrarTodos = !estado.mostrarTodos; desenharEventos(); };
+$("ar-cidade").onchange = e => { estado.arCidade = e.target.value; desenharAr(); };
+
+function trocarAba(aba) {
+  estado.aba = aba;
+  $("aba-fogo").setAttribute("aria-selected", String(aba === "fogo")); $("aba-ar").setAttribute("aria-selected", String(aba === "ar"));
+  $("vista-fogo").hidden = aba !== "fogo"; $("vista-ar").hidden = aba !== "ar";
+  if (!mapa.getLayer("ar")) return;
+  mapa.setLayoutProperty("ar", "visibility", visivel(aba === "ar"));
+  mapa.setPaintProperty("ev-halo", "circle-opacity", aba === "ar" ? 0.06 : 0.16);
+  const det = aba !== "ar" && $("c-det").checked;
+  ["det", "det-pixel"].forEach(id => mapa.setLayoutProperty(id, "visibility", visivel(det)));
+  mapa.setLayoutProperty("rotas", "visibility", visivel(aba === "fogo" && $("c-eventos").checked));
+  if (aba === "ar") desenharAr();
+}
+$("aba-fogo").onclick = () => trocarAba("fogo");
+$("aba-ar").onclick = () => trocarAba("ar");
+document.querySelector(".abas").addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const prox = estado.aba === "fogo" ? "ar" : "fogo"; trocarAba(prox); $("aba-" + prox).focus(); }
+});
+
+// Gaveta no celular
+function recolherNoCelular() { if (celular()) { $("painel").classList.remove("aberto"); $("alca").setAttribute("aria-expanded", "false"); } }
+$("alca").onclick = () => { const p = $("painel"); p.classList.toggle("aberto"); $("alca").setAttribute("aria-expanded", String(p.classList.contains("aberto"))); };
+</script>
+</body>
+</html>
