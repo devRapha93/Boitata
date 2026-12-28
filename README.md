@@ -14,7 +14,6 @@ quem as incendeia.
 
 ## Visão geral
 
-O foco inicial é a **FLONA do Tapajós** (região de Santarém, no Pará).
 Monitoramento de focos de incêndio na **FLONA do Tapajós** (Santarém, baixo Amazonas).
 O sistema junta dados gratuitos de satélite (GOES-19, NASA FIRMS e INPE), recorta pela
 área da unidade e, a partir da fase 2, avisa a brigada pelo Telegram.
