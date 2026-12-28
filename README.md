@@ -18,13 +18,13 @@ Monitoramento de focos de incêndio na **FLONA do Tapajós** (Santarém, baixo A
 O sistema junta dados gratuitos de satélite (GOES-19, NASA FIRMS e INPE), recorta pela
 área da unidade e, a partir da fase 2, avisa a brigada pelo Telegram.
 
-Plano completo: documento "Boitatá — Arquitetura e Plano de Construção".
+As decisões de arquitetura estão em [docs/adr](docs/adr/).
 
 ## Estado atual
 
 | Fase | Conteúdo | Situação |
 | --- | --- | --- |
-| 0 · Fundação | Monorepo, Docker Compose, CI, banco, migração inicial, script da FLONA | pronta |
+| 0 · Fundação | Monorepo, Docker Compose, banco, migração inicial, script da FLONA | pronta |
 | 1 · Coleta | Coletores INPE, FIRMS e GOES-19, worker agendado, API de status, mapa de teste, backfill do FIRMS | pronta, falta validar com dados reais |
 | 2 · Fusão e alertas | Eventos com confiança e zona (pronto); bot do Telegram (próximo) | em andamento |
 | 2B · Fumaça e saúde | Fumaça rumo às cidades e previsão do ar pelo IQAr (prontos); pluma do GOES-19 e alerta de saúde (próximos) | em andamento |
@@ -224,3 +224,8 @@ o mesmo coletor duas vezes não duplica nada. Cada rodada fica em `execucoes_col
 - Agrupar detecções em eventos (distância e tempo) e calcular a confiança.
 - Marcar `dentro_flona` e a distância até comunidades.
 - Processo `notifier` com bot do Telegram.
+
+## Licença
+
+O código é distribuído sob a [licença MIT](LICENSE). Os dados de satélite, vento e
+qualidade do ar seguem os termos de uso de cada fonte.
