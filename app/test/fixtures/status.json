@@ -1,0 +1,23 @@
+{
+ "agora": "2026-12-29T17:54:12.634059Z",
+ "fontes": [
+  {
+   "fonte": "goes19",
+   "ultima_execucao": "2026-12-29T17:49:12.486430Z",
+   "ultima_execucao_ok": true,
+   "erro": null,
+   "ultimo_sucesso": "2026-12-29T17:49:12.486430Z",
+   "minutos_sem_sucesso": 5,
+   "cobertura_nuvem_pct": null
+  },
+  {
+   "fonte": "inpe",
+   "ultima_execucao": "2026-12-29T17:50:12.486430Z",
+   "ultima_execucao_ok": false,
+   "erro": "tempo esgotado",
+   "ultimo_sucesso": null,
+   "minutos_sem_sucesso": null,
+   "cobertura_nuvem_pct": null
+  }
+ ]
+}

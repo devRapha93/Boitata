@@ -5,6 +5,9 @@ x-backend: &backend
   env_file: ../.env
   environment:
     DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-boitata}:${POSTGRES_PASSWORD:-boitata}@db:5432/${POSTGRES_DB:-boitata}
+  # Arquivos secretos (conta de serviço do Firebase). A pasta segredos/ fica fora do Git.
+  volumes:
+    - ../segredos:/run/segredos:ro
   restart: unless-stopped
 
 services:
@@ -41,11 +44,21 @@ services:
       migrate:
         condition: service_completed_successfully
     ports:
-      - "127.0.0.1:8000:8000"
+      # Só no próprio PC. Para testar o app num celular na mesma rede Wi-Fi, use
+      # API_ENDERECO=0.0.0.0 em infra/.env (expõe a API para a rede local; não use em rede pública).
+      - "${API_ENDERECO:-127.0.0.1}:8000:8000"
 
   worker:
     <<: *backend
     command: python -m app.worker
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # Gera e entrega os alertas (navegador, Telegram, e-mail) e atende o bot do Telegram.
+  notificador:
+    <<: *backend
+    command: python -m app.notificacoes
     depends_on:
       migrate:
         condition: service_completed_successfully

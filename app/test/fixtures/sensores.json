@@ -1,0 +1,43 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -54.95,
+          -2.5
+        ]
+      },
+      "properties": {
+        "id": 2,
+        "fonte": "purpleair",
+        "id_externo": "77",
+        "nome": "Sítio Alter do Chão",
+        "cidade": null,
+        "pm25": null,
+        "momento": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -54.72,
+          -2.43
+        ]
+      },
+      "properties": {
+        "id": 1,
+        "fonte": "purpleair",
+        "id_externo": "128999",
+        "nome": "Santarém (IPAM)",
+        "cidade": "Santarém",
+        "pm25": 96.0,
+        "momento": "2026-12-29T17:00:00+00:00"
+      }
+    }
+  ]
+}

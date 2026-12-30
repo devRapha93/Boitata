@@ -1,0 +1,67 @@
+{
+ "type": "FeatureCollection",
+ "fonte": "Open-Meteo (CC BY 4.0)",
+ "idade_s": 0,
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -54.7,
+     -2.8
+    ]
+   },
+   "properties": {
+    "atual": {
+     "hora": "2026-12-29T12:00",
+     "velocidade_kmh": 15.0,
+     "direcao_graus": 180.0,
+     "de": "S",
+     "para": "N",
+     "rajada_kmh": 22.0
+    },
+    "previsao": [
+     {
+      "hora": "2026-12-29T12:00",
+      "velocidade_kmh": 15.0,
+      "direcao_graus": 180.0,
+      "de": "S",
+      "para": "N",
+      "rajada_kmh": 22.0
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -55.0,
+     -3.5
+    ]
+   },
+   "properties": {
+    "atual": {
+     "hora": "2026-12-29T12:00",
+     "velocidade_kmh": 9.0,
+     "direcao_graus": 90.0,
+     "de": "L",
+     "para": "O",
+     "rajada_kmh": null
+    },
+    "previsao": [
+     {
+      "hora": "2026-12-29T12:00",
+      "velocidade_kmh": 9.0,
+      "direcao_graus": 90.0,
+      "de": "L",
+      "para": "O",
+      "rajada_kmh": null
+     }
+    ]
+   }
+  }
+ ]
+}

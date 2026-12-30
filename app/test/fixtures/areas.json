@@ -1,0 +1,161 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -55.2,
+        -3.7
+       ],
+       [
+        -55.2,
+        -3.3
+       ],
+       [
+        -54.8,
+        -3.3
+       ],
+       [
+        -54.8,
+        -3.7
+       ],
+       [
+        -55.2,
+        -3.7
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": 1,
+    "tipo": "flona",
+    "nome": "FLONA do Tapajós"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -55.3,
+        -3.8
+       ],
+       [
+        -55.3,
+        -3.2
+       ],
+       [
+        -54.7,
+        -3.2
+       ],
+       [
+        -54.7,
+        -3.8
+       ],
+       [
+        -55.3,
+        -3.8
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": 2,
+    "tipo": "buffer",
+    "nome": "Zona de amortecimento"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -55.3,
+        -3.9
+       ],
+       [
+        -55.3,
+        -2.6
+       ],
+       [
+        -54.6,
+        -2.6
+       ],
+       [
+        -54.6,
+        -3.9
+       ],
+       [
+        -55.3,
+        -3.9
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": 3,
+    "tipo": "municipio",
+    "nome": "Belterra"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -54.71,
+     -2.44
+    ]
+   },
+   "properties": {
+    "id": 4,
+    "tipo": "cidade",
+    "nome": "Santarém"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -54.94,
+     -2.64
+    ]
+   },
+   "properties": {
+    "id": 5,
+    "tipo": "cidade",
+    "nome": "Belterra"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -54.07,
+     -2
+    ]
+   },
+   "properties": {
+    "id": 6,
+    "tipo": "cidade",
+    "nome": "Monte Alegre"
+   }
+  }
+ ]
+}

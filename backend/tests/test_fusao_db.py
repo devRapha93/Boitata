@@ -20,7 +20,11 @@ def db(monkeypatch):
     session.get_engine.cache_clear()
     session._fabrica.cache_clear()
     with session.sessao() as s:
-        s.execute(text("TRUNCATE deteccoes, execucoes_coleta, eventos, areas RESTART IDENTITY"))
+        s.execute(
+            text(
+                "TRUNCATE deteccoes, execucoes_coleta, eventos, areas, alertas, envios, contatos, inscricoes_push, dispositivos, sensores, medicoes_ar RESTART IDENTITY CASCADE"
+            )
+        )
         # FLONA de teste: quadrado em torno de (-3,5; -55,0); buffer maior em volta
         for tipo, d in (("flona", 0.2), ("buffer", 0.3)):
             s.execute(

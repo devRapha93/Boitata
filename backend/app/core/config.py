@@ -1,6 +1,7 @@
 """Configuração lida de variáveis de ambiente (arquivo .env na raiz do projeto)."""
 
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -60,6 +61,36 @@ class Settings(BaseSettings):
     vento_cache_min: int = 60
     vento_horas_previsao: int = 25  # índice 24 = daqui a 24 h, alinhado à previsão do ar
 
+    # --- Sensores de PM2.5 em solo (ver README, seção "Medições") ---
+    # Chave de leitura gratuita em https://develop.purpleair.com. Vazio = sem sensores.
+    purpleair_chave: str = ""
+    purpleair_intervalo_min: int = 15
+    # Sensor a até esta distância da sede representa a cidade.
+    sensores_raio_cidade_km: float = 20.0
+    # A correção do modelo por um sensor vale, enfraquecendo, até esta distância.
+    ajuste_raio_km: float = 80.0
+
+    # --- Notificações (ver docs e README, seção "Alertas") ---
+    # Endereço público do mapa, usado nos links das mensagens.
+    base_url: str = "http://localhost:8000"
+    # Assina os links de confirmação e de cancelamento. Gere com scripts/gerar_chaves.py.
+    segredo_app: str = ""
+    fuso: str = "America/Santarem"
+    vapid_privada: str = ""
+    vapid_publica: str = ""
+    vapid_contato: str = "mailto:alertas@boitata.local"
+    telegram_bot_token: str = ""
+    telegram_admin_chat_id: str = ""  # recebe "fonte parada"; descubra com /id no bot
+    smtp_host: str = "smtp-relay.brevo.com"
+    smtp_porta: int = 587
+    smtp_usuario: str = ""
+    smtp_senha: str = ""
+    email_remetente: str = ""  # ex.: Boitatá <alertas@seudominio.com.br>
+    # Conta de serviço do Firebase (JSON), para o push do app. Caminho dentro do container.
+    fcm_credenciais: str = ""
+    equipe_codigo: str = ""  # código dado a brigada, ICMBio e Saúde
+    alertas_teto_hora: int = 6
+
     @field_validator("regiao_bbox")
     @classmethod
     def _valida_bbox(cls, v: str) -> str:
@@ -75,6 +106,22 @@ class Settings(BaseSettings):
     @property
     def lista_firms_fontes(self) -> list[str]:
         return [f.strip() for f in self.firms_fontes.split(",") if f.strip()]
+
+    @property
+    def push_ativo(self) -> bool:
+        return bool(self.vapid_privada and self.vapid_publica)
+
+    @property
+    def telegram_ativo(self) -> bool:
+        return bool(self.telegram_bot_token)
+
+    @property
+    def fcm_ativo(self) -> bool:
+        return bool(self.fcm_credenciais) and Path(self.fcm_credenciais).is_file()
+
+    @property
+    def email_ativo(self) -> bool:
+        return bool(self.smtp_usuario and self.smtp_senha and self.email_remetente)
 
     @property
     def lista_mascaras_goes(self) -> set[int]:

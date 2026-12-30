@@ -1,0 +1,41 @@
+{
+ "vento_disponivel": true,
+ "focos_ativos_considerados": 3,
+ "metodo": "linha reta com o vento atual no local do foco; cone de 30°, até 250 km",
+ "cidades": [
+  {
+   "nome": "Belterra",
+   "lat": -2.64,
+   "lon": -54.94,
+   "focos_a_caminho": 0,
+   "primeira_chegada_h": null,
+   "rotas": []
+  },
+  {
+   "nome": "Monte Alegre",
+   "lat": -2.0,
+   "lon": -54.07,
+   "focos_a_caminho": 0,
+   "primeira_chegada_h": null,
+   "rotas": []
+  },
+  {
+   "nome": "Santarém",
+   "lat": -2.44,
+   "lon": -54.71,
+   "focos_a_caminho": 1,
+   "primeira_chegada_h": 2.7,
+   "rotas": [
+    {
+     "evento_id": 4,
+     "status": "confirmado",
+     "municipio_origem": "Belterra",
+     "distancia_km": 40.0,
+     "horas_estimadas": 2.7,
+     "vento_kmh": 15.0,
+     "desvio_graus": 0.0
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,260 @@
+{
+  "fonte": "CAMS (Copernicus) via Open-Meteo, ajustado por sensores PurpleAir",
+  "resolucao_km": 45,
+  "limite_oms_24h": 15.0,
+  "vento_disponivel": true,
+  "recomendacoes_url": "https://www.gov.br/saude/pt-br/composicao/svsa/saude-ambiental/vigiar/notas-tecnicas/nota-tecnica-no-103-2026-cgvam-dvsat-svsa-ms",
+  "cidades": [
+    {
+      "nome": "Belterra",
+      "lat": -2.64,
+      "lon": -54.94,
+      "previsoes": [
+        {
+          "horizonte_h": 0,
+          "hora": "2026-12-29T17:00:00+00:00",
+          "pm25": 60.0,
+          "media24_pm25": 60.8,
+          "iqar": {
+            "indice": 97,
+            "categoria": "ruim",
+            "nome": "Ruim"
+          },
+          "fumaca_local_ate_aqui": false,
+          "base": "modelo_ajustado"
+        },
+        {
+          "horizonte_h": 3,
+          "hora": "2026-12-29T20:00:00+00:00",
+          "pm25": 63.0,
+          "media24_pm25": 61.1,
+          "iqar": {
+            "indice": 97,
+            "categoria": "ruim",
+            "nome": "Ruim"
+          },
+          "fumaca_local_ate_aqui": false,
+          "base": "modelo_ajustado"
+        },
+        {
+          "horizonte_h": 6,
+          "hora": "2026-12-29T23:00:00+00:00",
+          "pm25": 59.0,
+          "media24_pm25": 60.9,
+          "iqar": {
+            "indice": 97,
+            "categoria": "ruim",
+            "nome": "Ruim"
+          },
+          "fumaca_local_ate_aqui": false,
+          "base": "modelo_ajustado"
+        },
+        {
+          "horizonte_h": 12,
+          "hora": "2026-12-30T05:00:00+00:00",
+          "pm25": 58.0,
+          "media24_pm25": 61.1,
+          "iqar": {
+            "indice": 97,
+            "categoria": "ruim",
+            "nome": "Ruim"
+          },
+          "fumaca_local_ate_aqui": false,
+          "base": "modelo_ajustado"
+        },
+        {
+          "horizonte_h": 24,
+          "hora": "2026-12-30T17:00:00+00:00",
+          "pm25": 63.0,
+          "media24_pm25": 61.1,
+          "iqar": {
+            "indice": 97,
+            "categoria": "ruim",
+            "nome": "Ruim"
+          },
+          "fumaca_local_ate_aqui": false,
+          "base": "modelo_ajustado"
+        }
+      ],
+      "medicao": null,
+      "ajuste": {
+        "fator": 1.6,
+        "referencia": "Santarém",
+        "distancia_km": 33.9
+      },
+      "focos_a_caminho": 0,
+      "primeira_chegada_h": null
+    },
+    {
+      "nome": "Monte Alegre",
+      "lat": -2.0,
+      "lon": -54.07,
+      "previsoes": [
+        {
+          "horizonte_h": 0,
+          "hora": "2026-12-29T17:00:00+00:00",
+          "pm25": 14.0,
+          "media24_pm25": 14.8,
+          "iqar": {
+            "indice": 40,
+            "categoria": "boa",
+            "nome": "Boa"
+          },
+          "fumaca_local_ate_aqui": false,
+          "base": "modelo"
+        },
+        {
+          "horizonte_h": 3,
+          "hora": "2026-12-29T20:00:00+00:00",
+          "pm25": 17.0,
+          "media24_pm25": 15.1,
+          "iqar": {
+            "indice": 40,
+            "categoria": "boa",
+            "nome": "Boa"
+          },
+          "fumaca_local_ate_aqui": false,
+          "base": "modelo"
+        },
+        {
+          "horizonte_h": 6,
+          "hora": "2026-12-29T23:00:00+00:00",
+          "pm25": 13.0,
+          "media24_pm25": 14.9,
+          "iqar": {
+            "indice": 40,
+            "categoria": "boa",
+            "nome": "Boa"
+          },
+          "fumaca_local_ate_aqui": false,
+          "base": "modelo"
+        },
+        {
+          "horizonte_h": 12,
+          "hora": "2026-12-30T05:00:00+00:00",
+          "pm25": 12.0,
+          "media24_pm25": 15.1,
+          "iqar": {
+            "indice": 40,
+            "categoria": "boa",
+            "nome": "Boa"
+          },
+          "fumaca_local_ate_aqui": false,
+          "base": "modelo"
+        },
+        {
+          "horizonte_h": 24,
+          "hora": "2026-12-30T17:00:00+00:00",
+          "pm25": 17.0,
+          "media24_pm25": 15.1,
+          "iqar": {
+            "indice": 40,
+            "categoria": "boa",
+            "nome": "Boa"
+          },
+          "fumaca_local_ate_aqui": false,
+          "base": "modelo"
+        }
+      ],
+      "medicao": null,
+      "ajuste": null,
+      "focos_a_caminho": 0,
+      "primeira_chegada_h": null
+    },
+    {
+      "nome": "Santarém",
+      "lat": -2.44,
+      "lon": -54.71,
+      "previsoes": [
+        {
+          "horizonte_h": 0,
+          "hora": "2026-12-29T17:00:00+00:00",
+          "pm25": 96.0,
+          "media24_pm25": 32.8,
+          "iqar": {
+            "indice": 60,
+            "categoria": "moderada",
+            "nome": "Moderada"
+          },
+          "fumaca_local_ate_aqui": false,
+          "base": "medicao"
+        },
+        {
+          "horizonte_h": 3,
+          "hora": "2026-12-29T20:00:00+00:00",
+          "pm25": 35.0,
+          "media24_pm25": 33.1,
+          "iqar": {
+            "indice": 60,
+            "categoria": "moderada",
+            "nome": "Moderada"
+          },
+          "fumaca_local_ate_aqui": true,
+          "base": "modelo_ajustado"
+        },
+        {
+          "horizonte_h": 6,
+          "hora": "2026-12-29T23:00:00+00:00",
+          "pm25": 31.0,
+          "media24_pm25": 32.9,
+          "iqar": {
+            "indice": 60,
+            "categoria": "moderada",
+            "nome": "Moderada"
+          },
+          "fumaca_local_ate_aqui": true,
+          "base": "modelo_ajustado"
+        },
+        {
+          "horizonte_h": 12,
+          "hora": "2026-12-30T05:00:00+00:00",
+          "pm25": 30.0,
+          "media24_pm25": 33.1,
+          "iqar": {
+            "indice": 60,
+            "categoria": "moderada",
+            "nome": "Moderada"
+          },
+          "fumaca_local_ate_aqui": true,
+          "base": "modelo_ajustado"
+        },
+        {
+          "horizonte_h": 24,
+          "hora": "2026-12-30T17:00:00+00:00",
+          "pm25": 35.0,
+          "media24_pm25": 33.1,
+          "iqar": {
+            "indice": 60,
+            "categoria": "moderada",
+            "nome": "Moderada"
+          },
+          "fumaca_local_ate_aqui": true,
+          "base": "modelo_ajustado"
+        }
+      ],
+      "medicao": {
+        "pm25_hora": 96.0,
+        "hora": "2026-12-29T17:00:00+00:00",
+        "media24": 32.8,
+        "iqar_media24": {
+          "indice": 60,
+          "categoria": "moderada",
+          "nome": "Moderada"
+        },
+        "horas_validas_24h": 24,
+        "vezes_limite_oms": 6.4,
+        "sensores": [
+          "Santarém (IPAM)"
+        ],
+        "fonte": "PurpleAir, correção EPA"
+      },
+      "ajuste": {
+        "fator": 2.0,
+        "referencia": "Santarém",
+        "distancia_km": 0.0
+      },
+      "focos_a_caminho": 1,
+      "primeira_chegada_h": 2.7
+    }
+  ]
+}

@@ -98,7 +98,7 @@ _SQL_INATIVAR = text(
 
 @dataclass
 class Mudanca:
-    """O que o disparador de alertas vai olhar (fase 2, próximo passo)."""
+    """Mudança de um evento numa rodada; vira alerta em app.notificacoes.gerador."""
 
     evento_id: int
     tipo: str  # novo, confirmado, entrou_flona
@@ -112,6 +112,7 @@ class Resumo:
     eventos_novos: int = 0
     eventos_atualizados: int = 0
     inativados: int = 0
+    alertas: int = 0
     mudancas: list[Mudanca] = field(default_factory=list)
 
 
@@ -237,6 +238,11 @@ def processar_lote(
     resumo.inativados = len(
         sessao.execute(_SQL_INATIVAR, {"limite": agora - INATIVO_APOS}).fetchall()
     )
+    if resumo.mudancas:
+        # Na mesma transação: nenhum alerta se perde entre a fusão e o disparador.
+        from app.notificacoes.gerador import de_mudancas
+
+        resumo.alertas = de_mudancas(sessao, resumo.mudancas, agora)
     sessao.commit()
     return resumo
 
@@ -250,6 +256,7 @@ def processar_tudo(sessao: Session, lote: int = LOTE_PADRAO) -> Resumo:
         total.eventos_novos += r.eventos_novos
         total.eventos_atualizados += r.eventos_atualizados
         total.inativados += r.inativados
+        total.alertas += r.alertas
         total.mudancas.extend(r.mudancas)
         if r.deteccoes < lote:
             return total

@@ -1,0 +1,23 @@
+{
+ "push": {
+  "disponivel": false,
+  "chave_publica": null
+ },
+ "telegram": {
+  "disponivel": false,
+  "bot": null
+ },
+ "email": {
+  "disponivel": false
+ },
+ "app": {
+  "disponivel": false
+ },
+ "equipe": true,
+ "cidades": [
+  "Belterra",
+  "Monte Alegre",
+  "Santarém"
+ ],
+ "consentimento": "Autorizo o uso deste contato apenas para alertas do Boitatá. Posso cancelar a qualquer momento."
+}

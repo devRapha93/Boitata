@@ -1,0 +1,106 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -55.000966038,
+     -3.500966038
+    ]
+   },
+   "properties": {
+    "id": 2,
+    "status": "confirmado",
+    "confianca": 90,
+    "zona": "flona",
+    "municipio": "Belterra",
+    "cidade_proxima": "Belterra",
+    "dist_cidade_km": 95.4,
+    "n_deteccoes": 2,
+    "fontes": [
+     "goes19",
+     "viirs_snpp"
+    ],
+    "primeira_deteccao": "2026-12-29T17:14:12.540031+00:00",
+    "ultima_deteccao": "2026-12-29T17:19:12.540031+00:00"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -55,
+     -3.78
+    ]
+   },
+   "properties": {
+    "id": 3,
+    "status": "preliminar",
+    "confianca": 30,
+    "zona": "buffer",
+    "municipio": "Belterra",
+    "cidade_proxima": "Belterra",
+    "dist_cidade_km": 126.2,
+    "n_deteccoes": 1,
+    "fontes": [
+     "goes19"
+    ],
+    "primeira_deteccao": "2026-12-29T17:14:12.540031+00:00",
+    "ultima_deteccao": "2026-12-29T17:14:12.540031+00:00"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -54.71,
+     -2.8
+    ]
+   },
+   "properties": {
+    "id": 4,
+    "status": "confirmado",
+    "confianca": 75,
+    "zona": "fora",
+    "municipio": "Belterra",
+    "cidade_proxima": "Belterra",
+    "dist_cidade_km": 31.1,
+    "n_deteccoes": 1,
+    "fontes": [
+     "viirs_noaa20"
+    ],
+    "primeira_deteccao": "2026-12-29T17:14:12.540031+00:00",
+    "ultima_deteccao": "2026-12-29T17:14:12.540031+00:00"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -55.4,
+     -4.6
+    ]
+   },
+   "properties": {
+    "id": 1,
+    "status": "inativo",
+    "confianca": 30,
+    "zona": "fora",
+    "municipio": null,
+    "cidade_proxima": "Belterra",
+    "dist_cidade_km": 222.7,
+    "n_deteccoes": 1,
+    "fontes": [
+     "goes19"
+    ],
+    "primeira_deteccao": "2026-12-28T11:14:12.540031+00:00",
+    "ultima_deteccao": "2026-12-28T11:14:12.540031+00:00"
+   }
+  }
+ ]
+}

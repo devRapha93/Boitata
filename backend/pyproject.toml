@@ -20,6 +20,8 @@ dependencies = [
     "h5py>=3.11",  # backend do h5netcdf (a partir do 1.9 ele não o instala sozinho)
     "s3fs>=2024.10",
     "shapely>=2.0",
+    "pywebpush>=2.0",  # notificações no navegador (Web Push com VAPID)
+    "google-auth>=2.30",  # token de acesso do Firebase Cloud Messaging (app)
 ]
 
 [project.optional-dependencies]

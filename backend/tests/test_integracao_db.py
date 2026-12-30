@@ -25,7 +25,11 @@ def ambiente(monkeypatch):
     with session.sessao() as s:
         from sqlalchemy import text
 
-        s.execute(text("TRUNCATE deteccoes, execucoes_coleta, eventos, areas RESTART IDENTITY"))
+        s.execute(
+            text(
+                "TRUNCATE deteccoes, execucoes_coleta, eventos, areas, alertas, envios, contatos, inscricoes_push, dispositivos, sensores, medicoes_ar RESTART IDENTITY CASCADE"
+            )
+        )
     yield session
 
 
